@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Для тебя ❤️</title>
+
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(-45deg, #ff4d6d, #ff758f, #ffb3c1, #ff8fa3);
+  background-size: 400% 400%;
+  animation: bg 10s ease infinite;
+  color: white;
+  height: 100vh;
+}
+
+@keyframes bg {
+  0% {background-position:0% 50%;}
+  50% {background-position:100% 50%;}
+  100% {background-position:0% 50%;}
+}
+
+/* START */
+.start-screen {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+button {
+  margin-top: 15px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 20px;
+  background: white;
+  color: #ff4d6d;
+  font-weight: bold;
+}
+
+/* STORY */
+.container {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+.card {
+  max-width: 750px;
+  font-size: 2em;
+  font-weight: bold;
+  transition: opacity 0.3s ease;
+  text-align: center;
+}
+
+/* ❤️ HEARTS */
+.heart {
+  position: absolute;
+  font-size: 18px;
+  animation: fall linear forwards;
+  pointer-events: none;
+}
+
+@keyframes fall {
+  0% {transform: translateY(-10vh); opacity: 1;}
+  100% {transform: translateY(110vh); opacity: 0;}
+}
+
+/* ✨ STICKERS */
+.sticker {
+  position: absolute;
+  font-size: 18px;
+  animation: stickerFall linear forwards;
+  pointer-events: none;
+}
+
+@keyframes stickerFall {
+  0% {transform: translateY(-10vh) rotate(0);}
+  100% {transform: translateY(110vh) rotate(720deg); opacity: 0;}
+}
+
+/* 🦜 PARROTS */
+.parrot {
+  position: absolute;
+  font-size: 28px;
+  animation: fly 6s linear forwards;
+  pointer-events: none;
+}
+
+@keyframes fly {
+  0% {transform: translate(-10vw, 0);}
+  50% {transform: translate(50vw, -40px);}
+  100% {transform: translate(120vw, 20px);}
+}
+
+/* FINAL */
+.finalScene {
+  position: fixed;
+  inset: 0;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  padding: 30px;
+}
+
+/* TEXT */
+.finalText {
+  max-width: 800px;
+  font-size: 1.4em;
+  line-height: 1.6;
+  white-space: pre-line;
+  text-align: center;
+}
+
+/* 📸 POLAROID */
+.polaroid {
+  width: 260px;
+  padding: 12px 12px 40px 12px;
+  background: white;
+  border-radius: 6px;
+  margin-top: 20px;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.35);
+  transform: scale(0.8) rotate(-3deg);
+  opacity: 0;
+  transition: all 1.2s ease;
+}
+
+.polaroid img {
+  width: 100%;
+  border-radius: 4px;
+}
+
+.polaroid::after {
+  content: "для тебя ❤️";
+  display: block;
+  text-align: center;
+  font-size: 14px;
+  color: #333;
+  margin-top: 8px;
+}
+
+.polaroid.show {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+</style>
+</head>
+
+<body>
+
+<!-- START -->
+<div id="start" class="start-screen">
+  <h1>❤️ Для тебя</h1>
+  <button onclick="start()">▶ Начать</button>
+</div>
+
+<!-- STORY -->
+<div class="container" id="story">
+  <div id="card" class="card"></div>
+  <button onclick="nextSlide()">Дальше ➜</button>
+
+  <audio id="music" loop>
+    <source src="super-shy.mp3" type="audio/mpeg">
+  </audio>
+</div>
+
+<!-- FINAL -->
+<div id="finalScene" class="finalScene">
+  <div id="finalText" class="finalText"></div>
+
+  <div id="photoBox" class="polaroid">
+    <img src="photo.jpg">
+  </div>
+</div>
+
+<script>
+
+const slides = [
+  "🐦 Ой… кореллы уже тут…",
+  "Привет ❤️",
+  "Я сделал это специально для тебя",
+  "Ты очень важный человек",
+  "С тобой всё становится лучше ✨",
+  "Я хочу, чтобы ты улыбалась",
+  "Ты заслуживаешь лучшего"
+];
+
+let i = 0;
+const card = document.getElementById("card");
+const music = document.getElementById("music");
+
+/* START */
+function start() {
+  document.getElementById("start").style.display = "none";
+  document.getElementById("story").style.display = "flex";
+
+  music.volume = 0.5;
+  music.play();
+
+  typeText(slides[0]);
+
+  setInterval(createHeart, 250);
+  setInterval(createSticker, 400);
+  startParrots();
+}
+
+/* TYPE */
+function typeText(text) {
+  card.innerHTML = "";
+  let index = 0;
+
+  const interval = setInterval(() => {
+    card.innerHTML += text[index];
+    index++;
+    if (index >= text.length) clearInterval(interval);
+  }, 35);
+}
+
+/* NEXT */
+function nextSlide() {
+  i++;
+  if (i < slides.length) {
+    fade();
+    setTimeout(() => typeText(slides[i]), 250);
+  } else {
+    showFinal();
+  }
+}
+
+function fade() {
+  card.style.opacity = 0;
+  setTimeout(() => card.style.opacity = 1, 250);
+}
+
+/* 🦜 PARROTS */
+function startParrots() {
+  setInterval(() => {
+    for (let i = 0; i < 3; i++) {
+      const p = document.createElement("div");
+      p.className = "parrot";
+      p.innerHTML = "🦜";
+
+      p.style.left = Math.random() * 100 + "vw";
+      p.style.top = Math.random() * 100 + "vh";
+
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 6000);
+    }
+  }, 1200);
+}
+
+/* ❤️ HEARTS */
+function createHeart() {
+  const h = document.createElement("div");
+  h.className = "heart";
+  h.innerHTML = "❤️";
+
+  h.style.left = Math.random() * 100 + "vw";
+  h.style.fontSize = (12 + Math.random() * 20) + "px";
+  h.style.animationDuration = (3 + Math.random() * 3) + "s";
+
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 6000);
+}
+
+/* ✨ STICKERS */
+function createSticker() {
+  const arr = ["✨","💖","💫","🌸","🎀","💗"];
+
+  const s = document.createElement("div");
+  s.className = "sticker";
+  s.innerHTML = arr[Math.floor(Math.random() * arr.length)];
+
+  s.style.left = Math.random() * 100 + "vw";
+  s.style.fontSize = (12 + Math.random() * 18) + "px";
+
+  document.body.appendChild(s);
+  setTimeout(() => s.remove(), 7000);
+}
+
+/* FINAL */
+function showFinal() {
+  document.getElementById("story").style.display = "none";
+  document.getElementById("finalScene").style.display = "flex";
+
+  music.volume = 1.0;
+
+  const text =
+`С днём рождения.
+
+Хочу пожелать тебе спокойствия и лёгкости.
+Чтобы каждый день приносил что-то хорошее.
+Чтобы рядом были правильные люди.
+
+И чтобы ты всегда шла к своим желаниям уверенно.
+Всё у тебя получится.`;
+
+  typeFinal(text);
+
+  setTimeout(showPhoto, 4500);
+}
+
+/* FINAL TEXT */
+function typeFinal(text) {
+  const el = document.getElementById("finalText");
+  el.innerHTML = "";
+
+  let i = 0;
+  const interval = setInterval(() => {
+    el.innerHTML += text[i];
+    i++;
+    if (i >= text.length) clearInterval(interval);
+  }, 25);
+}
+
+/* PHOTO */
+function showPhoto() {
+  document.getElementById("photoBox").classList.add("show");
+}
+
+</script>
+
+</body>
+</html>
